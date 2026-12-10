@@ -8,7 +8,7 @@ services:
         environment:
             DATABASE_URL: postgres://opamp:TLYxfLGDsXafO9gcbuwMI4kJ1gIIGdSn@postgres:5432/opamp
         networks:
-            - caddy
+            - proxy
             - default
 
     postgres:
@@ -25,5 +25,5 @@ volumes:
     pg-data:
 networks:
     default:
-    caddy:
+    proxy:
         external: true
