@@ -30,6 +30,14 @@ Gotchas discovered while building and testing the survey platform:
   database preparation (create, migrate, truncate, admin user) happens in
   `tests/global-setup.ts`, which returns the teardown. The test admin is
   `admin` / `test-passwort-1`.
+- **Constraint validation**: range sliders cannot be validated natively (the
+  `required` attribute does not apply to them) — the participation form uses
+  `novalidate` and validates via `checkValidity()`/`reportValidity()`, marking
+  unanswered required sliders with `setCustomValidity`. Gotchas: the `:invalid`
+  selector also matches the enclosing `fieldset` of an invalid control, so
+  query `input:invalid, textarea:invalid` for the offending control; and
+  `reportValidity()` does not reliably focus the element in headless Chrome —
+  call `focus()` explicitly.
 - **`data-sveltekit-preload-data` spelling**: the attribute is spelled with
   two hyphens — `data-sveltekit-preloaddata` is unknown and silently ignored.
   With `data-sveltekit-preload-data="hover"` on `<body>`, an unintended

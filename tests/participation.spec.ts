@@ -43,7 +43,7 @@ test.describe('participation (public, via token link)', () => {
 		await expect(page.locator('body')).toContainText('Teilnahme-Test');
 	});
 
-	test('rejects submission when a required question is unanswered', async ({ page }) => {
+	test('blocks submission of an incomplete form and keeps the answers', async ({ page }) => {
 		await login(page);
 
 		const token = await createSurveyViaUI(page, {
@@ -60,14 +60,18 @@ test.describe('participation (public, via token link)', () => {
 
 		await page.goto(`/umfrage/${token}`);
 		// Only the optional free-text question is answered, the required rating
-		// slider is left untouched (sliders submit nothing until they are moved).
+		// slider is left untouched.
 		await answerFreeText(page, 'Was können wir verbessern?', 'Nur Freitext.');
 		await submitResponse(page);
 
-		await expect(page.locator('.error-message')).toContainText('muss beantwortet werden');
-
-		// Stays on the form, no thank-you redirect.
+		// Client-side validation: no navigation, so the typed answer survives,
+		// and the offending slider is focused with a validation message.
 		await expect(page).not.toHaveURL(/danke/);
+		const slider = page.locator('input[type="range"]');
+		await expect(slider).toBeFocused();
+		const message = await slider.evaluate((el: HTMLInputElement) => el.validationMessage);
+		expect(message).toContain('bewerte');
+		await expect(page.locator('textarea')).toHaveValue('Nur Freitext.');
 	});
 
 	test('rating sliders start unanswered and submit their value once moved', async ({ page }) => {

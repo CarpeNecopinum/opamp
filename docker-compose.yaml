@@ -1,6 +1,8 @@
 services:
     app:
-        build: .
+        build:
+            context: .
+            pull: true
         restart: unless-stopped
         container_name: opamp
         environment:

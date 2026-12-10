@@ -38,5 +38,6 @@ kind: agents
 
 ## Conventions
 
+- Comments explain *why*, never *what* — and only when the code can't say it. Prefer making the code itself clearer instead of commenting (unless that is unreasonably more verbose or inefficient)
 - Database columns are `snake_case`; alias them to `camelCase` in SQL (e.g. `created_at AS "createdAt"`) so zod schemas stay camelCase
 - Database access lives in `src/lib/server/` and must never be imported from client code

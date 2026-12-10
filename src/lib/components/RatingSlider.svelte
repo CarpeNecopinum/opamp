@@ -1,7 +1,8 @@
 <script lang="ts">
-	let {name,	label}: {
+	let {name,	label, required = false}: {
 		name: string;
 		label: string;
+		required?: boolean;
 	} = $props();
 
 	let value = $state<number | undefined>(undefined);
@@ -18,6 +19,7 @@
 		value={value ?? 5}
 		style="--fill: {fillPercent}%"
 		aria-label={label}
+		data-required={required || undefined}
 		oninput={(event) => (value = event.currentTarget.valueAsNumber)}
 	/>
 	<output class="rating-value">{value ?? '–'}</output>

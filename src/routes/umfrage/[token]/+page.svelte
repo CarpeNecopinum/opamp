@@ -8,10 +8,8 @@
 
 	const survey = $derived(data.survey);
 
-	// Soft duplicate-submission guard: the survey token is stored hashed in
-	// localStorage after a submission and checked when the questionnaire is
-	// opened. Nothing is rendered until the check resolved to avoid flashing
-	// the form before the warning.
+	// Duplicate-submission guard: the token is stored hashed in localStorage on
+	// submission; render nothing until the check resolved to avoid flashing.
 	let checked = $state(false);
 	let alreadySubmitted = $state(false);
 	let proceedAnyway = $state(false);
@@ -26,6 +24,32 @@
 			checked = true;
 		});
 	});
+
+	// The browser cannot validate range sliders natively, so validate everything
+	// here: mark unanswered required sliders invalid, then use the browser's
+	// validity hooks — an invalid form is not submitted, so answers survive.
+	function handleSubmit(event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement }) {
+		const form = event.currentTarget;
+
+		for (const slider of form.querySelectorAll<HTMLInputElement>('input[type="range"]')) {
+			slider.setCustomValidity(
+				slider.hasAttribute('data-required') && !slider.hasAttribute('name')
+					? 'Bitte bewerte diese Frage.'
+					: ''
+			);
+		}
+
+		if (!form.checkValidity()) {
+			event.preventDefault();
+			// `:invalid` also matches the enclosing fieldset — query controls only.
+			const first = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+				'input:invalid, textarea:invalid'
+			);
+			first?.focus();
+			first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			first?.reportValidity();
+		}
+	}
 </script>
 
 <svelte:head>
@@ -59,7 +83,7 @@
 			</button>
 		</div>
 	{:else}
-		<form method="POST">
+		<form method="POST" novalidate onsubmit={handleSubmit}>
 			{#each data.questions as question (question.id)}
 				<fieldset class="question">
 					<legend>
@@ -71,9 +95,10 @@
 						<RatingSlider
 							name="answer_{question.id}"
 							label="{question.position + 1}. {question.prompt}"
+							required={question.required}
 						/>
 					{:else}
-						<textarea name="answer_{question.id}" rows="4"></textarea>
+						<textarea name="answer_{question.id}" rows="4" required={question.required}></textarea>
 					{/if}
 				</fieldset>
 			{/each}

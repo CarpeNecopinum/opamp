@@ -10,10 +10,9 @@ export type QuestionSpec = {
 };
 
 /**
- * Waits for Svelte hydration to complete. The theme toggle lives in the root
- * layout (on every page) and marks itself with `data-hydrated` in `onMount`.
- * Clicks on JS-dependent controls (theme toggle, `use:enhance` forms) are
- * no-ops before hydration.
+ * Waits for Svelte hydration — clicks on JS-dependent controls (theme toggle,
+ * `use:enhance` forms) are no-ops before it. The theme toggle marks itself
+ * with `data-hydrated` in `onMount` on every page.
  */
 export async function waitForHydration(page: Page): Promise<void> {
 	await expect(page.locator('.theme-toggle')).toHaveAttribute('data-hydrated', 'true');
@@ -90,10 +89,7 @@ export async function createSurveyViaUI(
 	return token;
 }
 
-/**
- * Fills one rating question (fieldset containing the prompt) with the given
- * value. Ratings are range sliders (1-10) with a live value display.
- */
+/** Fills one rating question (fieldset containing the prompt) with the given value. */
 export async function answerRating(page: Page, prompt: string, value: number): Promise<void> {
 	const fieldset = page.locator('fieldset.question').filter({ hasText: prompt });
 	await fieldset.locator('input[type="range"]').fill(String(value));
